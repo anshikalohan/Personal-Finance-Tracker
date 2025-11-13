@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Personal Finance Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1><i class="bi bi-speedometer2"></i> Dashboard</h1>
+        <p class="text-muted">Welcome back, {{ current_user.username }}!</p>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-arrow-down-circle"></i> Total Income</h5>
+                <h2 class="mb-0">₹{{ "%.2f"|format(total_income) }}</h2>
+                <small>This month</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-danger">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-arrow-up-circle"></i> Total Expenses</h5>
+                <h2 class="mb-0">₹{{ "%.2f"|format(total_expenses) }}</h2>
+                <small>This month</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card text-white {% if balance >= 0 %}bg-primary{% else %}bg-warning{% endif %}">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-wallet2"></i> Balance</h5>
+                <h2 class="mb-0">₹{{ "%.2f"|format(balance) }}</h2>
+                <small>This month</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Budget Alerts -->
+{% if budget_alerts %}
+<div class="row mb-4">
+    <div class="col">
+        <div class="alert alert-warning">
+            <h5><i class="bi bi-exclamation-triangle"></i> Budget Alerts</h5>
+            {% for alert in budget_alerts %}
+            <p class="mb-1">
+                <strong>{{ alert.category }}:</strong> 
+                You've spent₹ {{ "%.2f"|format(alert.spent) }} of ₹{{ "%.2f"|format(alert.budget) }} 
+                ({{ alert.percentage }}%)
+            </p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Transactions -->
+<div class="row">
+    <div class="col">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Transactions</h5>
+                <a href="{{ url_for('transaction.transactions') }}" class="btn btn-sm btn-primary">
+                    View All
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_transactions %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Type</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in recent_transactions %}
+                            <tr>
+                                <td>{{ transaction.date.strftime('%Y-%m-%d') }}</td>
+                                <td><span class="badge bg-secondary">{{ transaction.category }}</span></td>
+                                <td>{{ transaction.description or '-' }}</td>
+                                <td>
+                                    {% if transaction.type == 'income' %}
+                                    <span class="badge bg-success">Income</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Expense</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end {% if transaction.type == 'income' %}text-success{% else %}text-danger{% endif %}">
+                                    {% if transaction.type == 'income' %}+{% else %}-{% endif %}₹{{ "%.2f"|format(transaction.amount) }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted my-4">No transactions yet. Start by adding your first transaction!</p>
+                <div class="text-center">
+                    <a href="{{ url_for('transaction.transactions') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Add Transaction
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
